@@ -1,44 +1,51 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-declare global {
-  interface GlobalThis {
-    GqlGetQuestion: any;
-    GqlGetQuestions: any;
-    GqlCreateQuestion: any;
-    GqlDeleteQuestion: any;
-    GqlUpdateQuestion: any;
-    GqlUpdateQuestionWithAnswers: any;
-    GqlCreateQuiz: any;
-  }
-}
-
 beforeEach(() => {
-  globalThis.GqlGetQuestion = vi.fn(async ({ id }) => ({
-    GetQuestion: { id, text: "Q", points: 1 },
-  }));
-  globalThis.GqlGetQuestions = vi.fn(async ({ where }) => ({
-    GetQuestions: [
-      { id: "1", text: "Q1" },
-      { id: "2", text: "Q2" },
-    ],
-  }));
-  globalThis.GqlCreateQuestion = vi.fn(async ({ data }) => ({
-    CreateQuestion: { ...data, id: "new-id" },
-  }));
-  globalThis.GqlDeleteQuestion = vi.fn(async ({ id }) => ({
-    DeleteQuestion: { id },
-  }));
-  globalThis.GqlUpdateQuestion = vi.fn(async ({ id, data }) => ({
-    UpdateQuestion: { ...data, id },
-  }));
-  globalThis.GqlUpdateQuestionWithAnswers = vi.fn(
-    async ({ questionId, question, answers }) => ({
-      UpdateQuestionWithAnswers: { questionId, question, answers },
-    })
+  vi.stubGlobal(
+    "GqlGetQuestion",
+    vi.fn(async ({ id }) => ({
+      GetQuestion: { id, text: "Q", points: 1 },
+    })),
   );
-  globalThis.GqlCreateQuiz = vi.fn(async ({ data }) => ({
-    CreateQuiz: { ...data, id: "new-id" },
-  }));
+  vi.stubGlobal(
+    "GqlGetQuestions",
+    vi.fn(async ({ where }) => ({
+      GetQuestions: [
+        { id: "1", text: "Q1" },
+        { id: "2", text: "Q2" },
+      ],
+    })),
+  );
+  vi.stubGlobal(
+    "GqlCreateQuestion",
+    vi.fn(async ({ data }) => ({
+      CreateQuestion: { ...data, id: "new-id" },
+    })),
+  );
+  vi.stubGlobal(
+    "GqlDeleteQuestion",
+    vi.fn(async ({ id }) => ({
+      DeleteQuestion: { id },
+    })),
+  );
+  vi.stubGlobal(
+    "GqlUpdateQuestion",
+    vi.fn(async ({ id, data }) => ({
+      UpdateQuestion: { ...data, id },
+    })),
+  );
+  vi.stubGlobal(
+    "GqlUpdateQuestionWithAnswers",
+    vi.fn(async ({ questionId, question, answers }) => ({
+      UpdateQuestionWithAnswers: { questionId, question, answers },
+    })),
+  );
+  vi.stubGlobal(
+    "GqlCreateQuiz",
+    vi.fn(async ({ data }) => ({
+      CreateQuiz: { ...data, id: "new-id" },
+    })),
+  );
 });
 
 describe("useQuestion", () => {
@@ -67,7 +74,7 @@ describe("useQuestion", () => {
   it("creates a question", async () => {
     const { useQuestion } = await import("../useQuestion");
     const q = useQuestion();
-    const data = { text: "New", points: 2 };
+    const data = { text: "New", points: 2 , quizId: "quiz1"};
     const result = await q.post(data);
     expect(result).toMatchObject({ text: "New", points: 2, id: "new-id" });
   });
@@ -82,7 +89,7 @@ describe("useQuestion", () => {
   it("updates a question", async () => {
     const { useQuestion } = await import("../useQuestion");
     const q = useQuestion();
-    const data = { text: "Updated", points: 3 };
+    const data = { text: "Updated", points: 3,  };
     const result = await q.edit("edit-id", data);
     expect(result).toMatchObject({ text: "Updated", points: 3, id: "edit-id" });
   });

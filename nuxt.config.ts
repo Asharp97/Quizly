@@ -1,7 +1,18 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const graphqlHost = process.env.GQL_HOST?.trim();
+
 export default defineNuxtConfig({
   compatibilityDate: "2024-04-03",
   devtools: { enabled: true },
+  hooks: {
+    ready(nuxt) {
+      if (!nuxt.options.dev && !nuxt.options._prepare && !graphqlHost) {
+        throw new Error(
+          "GQL_HOST is required for production builds. Set it to your backend's public GraphQL URL (https://your-api.example.com/graphql) in the Vercel project's environment variables, then redeploy."
+        );
+      }
+    },
+  },
   modules: [
     "@nuxt/icon",
     "@pinia/nuxt",
@@ -19,7 +30,9 @@ export default defineNuxtConfig({
         },
         clients: {
           default: {
-            host: process.env.GQL_HOST,
+            host: graphqlHost || "http://localhost:3002/graphql",
+            // Generate the client without requiring a running backend during builds.
+            schema: "./backend/schema.gql",
           },
         },
       },

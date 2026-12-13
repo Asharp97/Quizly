@@ -20,7 +20,8 @@ const list = ref([]);
 const loading = ref(false);
 const scoreList = ref([]);
 const Quiz = useQuiz();
-const QuizSubmissions = useQuizSubmissions();
+const QuizSubmissions = useQuizSubmission();
+
 
 const getList = async () => {
   loading.value = true;

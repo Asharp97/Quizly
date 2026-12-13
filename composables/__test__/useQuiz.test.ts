@@ -1,38 +1,43 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-declare global {
-  interface GlobalThis {
-    GqlGetQuiz: any;
-    GqlGetQuizzes: any;
-    GqlCreateQuiz: any;
-    GqlDeleteQuiz: any;
-    GqlUpdateQuiz: any;
-  }
-}
-
 beforeEach(() => {
-  globalThis.GqlGetQuiz = vi.fn(async (args) => {
-    return {
-      GetQuiz: { id: "123", title: "Quiz", description: "Desc" },
-    };
-  });
-  globalThis.GqlGetQuizzes = vi.fn(async ({ where, orderBy }) => ({
-    GetQuizzes: [
-      { id: "1", title: "Q1" },
-      { id: "2", title: "Q2" },
-    ],
-  }));
-  globalThis.GqlCreateQuiz = vi.fn(async ({ data }) => ({
-    CreateQuiz: { ...data, id: "new-id" },
-  }));
-  globalThis.GqlDeleteQuiz = vi.fn(async ({ id }) => ({ DeleteQuiz: { id } }));
-  globalThis.GqlUpdateQuiz = vi.fn(async ({ id, data }) => ({
-    UpdateQuiz: {
-      title: { set: data.title.set },
-      description: { set: data.description.set },
-      id,
-    },
-  }));
+  vi.stubGlobal(
+    "GqlGetQuiz",
+    vi.fn(async (args) => {
+      return {
+        GetQuiz: { id: "123", title: "Quiz", description: "Desc" },
+      };
+    }),
+  );
+  vi.stubGlobal(
+    "GqlGetQuizzes",
+    vi.fn(async ({ where, orderBy }) => ({
+      GetQuizzes: [
+        { id: "1", title: "Q1" },
+        { id: "2", title: "Q2" },
+      ],
+    })),
+  );
+  vi.stubGlobal(
+    "GqlCreateQuiz",
+    vi.fn(async ({ data }) => ({
+      CreateQuiz: { ...data, id: "new-id" },
+    })),
+  );
+  vi.stubGlobal(
+    "GqlDeleteQuiz",
+    vi.fn(async ({ id }) => ({ DeleteQuiz: { id } })),
+  );
+  vi.stubGlobal(
+    "GqlUpdateQuiz",
+    vi.fn(async ({ id, data }) => ({
+      UpdateQuiz: {
+        title: { set: data.title.set },
+        description: { set: data.description.set },
+        id,
+      },
+    })),
+  );
 });
 
 describe("useQuiz", () => {

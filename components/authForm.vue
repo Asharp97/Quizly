@@ -47,7 +47,7 @@
           @click="showPassword = !showPassword" />
       </div>
 
-      <button @click="fillform">REMOVE IN PRODUCTION</button>
+      <button @click="fillform" v-if="!isProduction">U Can't see me in production</button>
       <div class="form-buttons">
         <Transition name="slide-up">
           <btn v-if="!signUpActive" text="Sign up with email" @click="signUp" />
@@ -62,7 +62,7 @@
         </Transition>
       </div>
       <p
-        v-if="signUpActive"
+        v-if="!signUpActive"
         class="member"
         @click="signUpActive = !signUpActive">
         Already a member? Login Now
@@ -76,6 +76,8 @@
 
 <script setup>
 import { validateEmail, validatePassword } from "@/utils/validations";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 const config = useRuntimeConfig();
 const session = useSession();
